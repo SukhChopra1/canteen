@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/output.css">
+    <title>Student Dashboard - UrbanBite</title>
+</head>
+<body class="bg-gray-50">
+    <%- include('Header') %>
+    
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed top-20 right-4 z-50 flex flex-col gap-2"></div>
+  
+    <main class="container mx-auto px-4 py-8">
+        <div class="flex flex-wrap justify-between items-center mb-6 animate-fade-in">
+            <h1 class="text-3xl font-bold text-gray-800">Menu</h1>
+            <div class="flex gap-4 items-center">
+                <a href="/cart" class="relative bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-all duration-200 transform hover:scale-105 flex items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+                    </svg>
+                    Cart
+                    <span id="cart-count" class="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">0</span>
+                </a>
+                <a href="/wallet" class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-all duration-200 transform hover:scale-105 flex items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+                    </svg>
+                    Wallet
+                </a>
+                <a href="/orders" class="bg-gray-600 text-white px-4 py-2 rounded-lg hover:bg-gray-700 transition-all duration-200 transform hover:scale-105">My Orders</a>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-xl shadow-card p-4 mb-6 animate-slide-up">
+            <div class="flex flex-wrap gap-4">
+                <div class="flex-1 min-w-[150px]">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Category</label>
+                    <select id="category-filter" onchange="applyFilters()" class="w-full border border-gray-300 rounded-lg p-2 focus:outline-none focus:ring-2 focus:ring-blue-600 transition-all duration-200">
+                        <option value="All">All</option>
+                        <option value="Breakfast">Breakfast</option>
+                        <option value="Lunch">Lunch</option>
+                        <option value="Snacks">Snacks</option>
+                        <option value="Beverages">Beverages</option>
+                        <option value="Desserts">Desserts</option>
+                        <option value="Healthy">Healthy</option>
+                    </select>
+                </div>
+                <div class="flex-1 min-w-[150px]">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Dietary</label>
+                    <select id="dietary-filter" onchange="applyFilters()" class="w-full border border-gray-300 rounded-lg p-2 focus:outline-none focus:ring-2 focus:ring-blue-600 transition-all duration-200">
+                        <option value="all">All</option>
+                        <option value="veg">Veg</option>
+                        <option value="non-veg">Non-Veg</option>
+                    </select>
+                </div>
+                <div class="flex-[2] min-w-[200px]">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Search</label>
+                    <input type="text" id="search-input" oninput="applyFilters()" placeholder="Search items..." class="w-full border border-gray-300 rounded-lg p-2 focus:outline-none focus:ring-2 focus:ring-blue-600 transition-all duration-200">
+                </div>
+            </div>
+        </div>
+
+        <div id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6"></div>
+    </main>
+  
+    <%- include('footer') %>
+
+    <script>
+        var allProducts = <%- JSON.stringify(items) %>;
+        var cart = JSON.parse(localStorage.getItem('cart')) || [];
+        
+        updateCartCount();
+        
+        function updateCartCount() {
+            var count = cart.reduce(function(sum, item) { return sum + item.quantity; }, 0);
+            document.getElementById('cart-count').textContent = count;
+        }
+        
+        function applyFilters() {
+            var category = document.getElementById('category-filter').value;
+            var dietary = document.getElementById('dietary-filter').value;
+            var search = document.getElementById('search-input').value.toLowerCase();
+            
+            var filtered = allProducts;
+            
+            if (category !== 'All') {
+                filtered = filtered.filter(function(p) { return p.category === category; });
+            }
+            
+            if (dietary === 'veg') {
+                filtered = filtered.filter(function(p) {
+                    var vegItems = ['vegetable', 'veg', 'salad', 'fruit', 'naan', 'dosa', 'paratha', 'chai', 'coffee', 'tea', 'juice', 'milk', 'mango', 'paneer', 'dal'];
+                    return vegItems.some(function(v) { return p.product_name.toLowerCase().includes(v); });
+                });
+            } else if (dietary === 'non-veg') {
+                filtered = filtered.filter(function(p) {
+                    var nonVegItems = ['chicken', 'fish', 'egg', 'mutton', 'meat', 'biryani'];
+                    return nonVegItems.some(function(v) { return p.product_name.toLowerCase().includes(v); });
+                });
+            }
+            
+            if (search) {
+                filtered = filtered.filter(function(p) { 
+                    return p.product_name.toLowerCase().includes(search) || p.description.toLowerCase().includes(search); 
+                });
+            }
+            
+            renderProducts(filtered);
+        }
+        
+        function renderProducts(products) {
+            var grid = document.getElementById('products-grid');
+            
+            if (products.length === 0) {
+                grid.innerHTML = '<div class="col-span-full text-center py-12"><p class="text-gray-500 text-lg">No items found</p></div>';
+                return;
+            }
+            
+            grid.innerHTML = products.map(function(product, index) {
+                return '<div class="bg-white rounded-xl shadow-card hover:shadow-card-hover transition-all duration-300 overflow-hidden group animate-slide-up" style="animation-delay: ' + (index * 50) + 'ms">' +
+                    '<div class="relative h-48 overflow-hidden bg-gray-200">' +
+                        '<img src="' + product.image_url + '" alt="' + product.product_name + '" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">' +
+                        '<div class="absolute top-2 right-2 bg-amber-500 text-white text-xs font-bold px-2 py-1 rounded-full">' + product.category + '</div>' +
+                    '</div>' +
+                    '<div class="p-4">' +
+                        '<h3 class="text-lg font-bold text-gray-800 mb-1">' + product.product_name + '</h3>' +
+                        '<p class="text-gray-500 text-sm mb-3 line-clamp-2">' + product.description + '</p>' +
+                        '<div class="flex items-center justify-between">' +
+                            '<p class="text-2xl font-bold text-blue-600">₹' + product.price + '</p>' +
+                            '<button onclick="addToCart(' + product.id + ')" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-semibold transition-all duration-200 transform hover:scale-105 active:scale-95">Add</button>' +
+                        '</div>' +
+                    '</div>' +
+                '</div>';
+            }).join('');
+        }
+        
+        function showToast(message, type) {
+            if (!type) type = 'info';
+            var container = document.getElementById('toast-container');
+            var toast = document.createElement('div');
+            
+            var colors = {
+                success: 'bg-green-500',
+                error: 'bg-red-500',
+                warning: 'bg-yellow-500',
+                info: 'bg-blue-500'
+            };
+            
+            var icons = {
+                success: '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>',
+                error: '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>',
+                warning: '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>',
+                info: '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>'
+            };
+            
+            toast.className = colors[type] + ' text-white px-4 py-3 rounded-lg shadow-lg flex items-center gap-2 animate-slide-up min-w-[250px]';
+            toast.innerHTML = icons[type] + '<span>' + message + '</span>';
+            
+            container.appendChild(toast);
+            
+            setTimeout(function() {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(100%)';
+                setTimeout(function() { toast.remove(); }, 300);
+            }, 3000);
+        }
+        
+        function addToCart(productId) {
+            var product = allProducts.find(function(p) { return p.id === productId; });
+            if (!product) return;
+            
+            var existingItem = cart.find(function(item) { return item.id === productId; });
+            if (existingItem) {
+                existingItem.quantity++;
+            } else {
+                cart.push({ id: product.id, product_name: product.product_name, price: product.price, image_url: product.image_url, quantity: 1 });
+            }
+            
+            localStorage.setItem('cart', JSON.stringify(cart));
+            updateCartCount();
+            showToast(product.product_name + ' added to cart!', 'success');
+        }
+        
+        renderProducts(allProducts);
+    </script>
+</body>
+</html>

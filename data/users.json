@@ -1,0 +1,27 @@
+[
+  {
+    "id": "1",
+    "email": "admin@college.edu",
+    "collegeId": "ADMIN001",
+    "password": "adminpass",
+    "role": "Admin"
+  },
+  {
+    "id": "1771913512323",
+    "email": "choprasukh@gmail.com",
+    "collegeId": "12345670",
+    "password": "12345670",
+    "role": "Student",
+    "walletBalance": 0,
+    "createdAt": "2026-02-24T06:11:52.324Z"
+  },
+  {
+    "id": "1771995640535",
+    "email": "chopra123@gmail.com",
+    "collegeId": "12345678",
+    "password": "1234",
+    "role": "Student",
+    "walletBalance": 0,
+    "createdAt": "2026-02-25T05:00:40.535Z"
+  }
+]

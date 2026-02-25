@@ -1,0 +1,27 @@
+[
+  {
+    "orderId": "ORD-1771995671378",
+    "userEmail": "chopra123@gmail.com",
+    "items": [
+      {
+        "id": 1,
+        "product_name": "Classic Cheeseburger",
+        "price": 250,
+        "image_url": "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=500",
+        "quantity": 1
+      },
+      {
+        "id": 2,
+        "product_name": "Chicken Caesar Wrap",
+        "price": 180,
+        "image_url": "https://images.unsplash.com/photo-1626700051175-6818013e1d4f?w=500",
+        "quantity": 1
+      }
+    ],
+    "totalAmount": 430,
+    "pickupTime": "2026-02-25T02:31",
+    "status": "Received",
+    "createdAt": "2026-02-25T05:01:11.379Z",
+    "updatedAt": "2026-02-25T05:01:11.379Z"
+  }
+]

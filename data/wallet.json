@@ -1,0 +1,14 @@
+[
+  {
+    "email": "choprasukh@gmail.com",
+    "balance": 0,
+    "lowBalanceThreshold": 100,
+    "createdAt": "2026-02-24T06:12:23.962Z"
+  },
+  {
+    "email": "chopra123@gmail.com",
+    "balance": 0,
+    "lowBalanceThreshold": 100,
+    "createdAt": "2026-02-25T05:01:27.463Z"
+  }
+]
