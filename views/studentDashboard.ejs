@@ -9,8 +9,7 @@
 <body class="bg-gray-50">
     <%- include('Header') %>
     
-    <!-- Toast Notification Container -->
-    <div id="toast-container" class="fixed top-20 right-4 z-50 flex flex-col gap-2"></div>
+    <!-- Toast Notification Container -->\n    <div id=\"toast-container\" class=\"fixed top-20 right-4 z-50 flex flex-col gap-2\"></div>\n  
   
     <main class="container mx-auto px-4 py-8">
         <div class="flex flex-wrap justify-between items-center mb-6 animate-fade-in">
@@ -69,6 +68,7 @@
 
     <script>
         var allProducts = <%- JSON.stringify(items) %>;
+        var pagination = <%- JSON.stringify(pagination || {}) %>;
         var cart = JSON.parse(localStorage.getItem('cart')) || [];
         
         updateCartCount();
@@ -90,15 +90,9 @@
             }
             
             if (dietary === 'veg') {
-                filtered = filtered.filter(function(p) {
-                    var vegItems = ['vegetable', 'veg', 'salad', 'fruit', 'naan', 'dosa', 'paratha', 'chai', 'coffee', 'tea', 'juice', 'milk', 'mango', 'paneer', 'dal'];
-                    return vegItems.some(function(v) { return p.product_name.toLowerCase().includes(v); });
-                });
+                filtered = filtered.filter(p => p.isVeg);
             } else if (dietary === 'non-veg') {
-                filtered = filtered.filter(function(p) {
-                    var nonVegItems = ['chicken', 'fish', 'egg', 'mutton', 'meat', 'biryani'];
-                    return nonVegItems.some(function(v) { return p.product_name.toLowerCase().includes(v); });
-                });
+                filtered = filtered.filter(p => !p.isVeg);
             }
             
             if (search) {
@@ -184,6 +178,19 @@
         }
         
         renderProducts(allProducts);
+        
+        // Pagination
+        if (pagination && pagination.total > 0) {
+            var paginationHTML = '<div class="col-span-full text-center py-8 mt-6">';
+            paginationHTML += '<p class="text-gray-600 mb-4">Page ' + pagination.current + ' of ' + pagination.pages + ' (' + pagination.total + ' total items)</p>';
+            if (pagination.current < pagination.pages) {
+                paginationHTML += '<a href="/student/dashboard?page=' + (pagination.current + 1) + '" class="bg-blue-600 text-white px-6 py-2 rounded-lg font-semibold hover:bg-blue-700 transition-all duration-200 inline-block">';
+                paginationHTML += 'Next Page →';
+                paginationHTML += '</a>';
+            }
+            paginationHTML += '</div>';
+            document.getElementById('products-grid').insertAdjacentHTML('beforeend', paginationHTML);
+        }
     </script>
 </body>
 </html>
