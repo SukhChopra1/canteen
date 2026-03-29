@@ -1,0 +1,94 @@
+{
+  "canteen_inventory": [
+    {
+      "id": 1,
+      "product_name": "Classic Cheeseburger",
+      "price": 250,
+      "description": "Grilled beef patty with cheddar cheese, lettuce, and tomato.",
+      "category": "Lunch",
+      "image_url": "/images/burgercombo.png",
+      "inStock": true
+    },
+    {
+      "id": 2,
+      "product_name": "Chicken Caesar Wrap",
+      "price": 180,
+      "description": "Roasted chicken, romaine lettuce, and parmesan.",
+      "category": "Snacks",
+      "image_url": "/images/noodles.png",
+      "inStock": true
+    },
+    {
+      "id": 3,
+      "product_name": "Vegetable Samosa",
+      "price": 40,
+      "description": "Crispy pastry filled with spiced potatoes and peas.",
+      "category": "Snacks",
+      "image_url": "/images/saladbowl.png",
+      "inStock": true
+    },
+    {
+      "id": 4,
+      "product_name": "Margherita Pizza Slice",
+      "price": 120,
+      "description": "Classic sourdough crust with tomato sauce and mozzarella.",
+      "category": "Lunch",
+      "image_url": "/images/pasta.png",
+      "inStock": true
+    },
+    {
+      "id": 5,
+      "product_name": "Iced Americano",
+      "price": 150,
+      "description": "Double shot of espresso over ice with chilled water.",
+      "category": "Beverages",
+      "image_url": "/images/coffee.png",
+      "inStock": true
+    },
+    {
+      "id": 6,
+      "product_name": "Fresh Fruit Cup",
+      "price": 90,
+      "description": "A seasonal mix of diced melon, pineapple, and berries.",
+      "category": "Healthy",
+      "image_url": "/images/saladbowl.png",
+      "inStock": true
+    },
+    {
+      "id": 7,
+      "product_name": "Glazed Doughnut",
+      "price": 60,
+      "description": "Soft yeast-raised doughnut with a classic sugar glaze.",
+      "category": "Desserts",
+      "image_url": "/images/cakeslice.png",
+      "inStock": true
+    },
+    {
+      "id": 8,
+      "product_name": "Greek Salad",
+      "price": 220,
+      "description": "Fresh cucumbers, olives, and feta cheese with lemon dressing.",
+      "category": "Healthy",
+      "image_url": "/images/saladbowl.png",
+      "inStock": true
+    },
+    {
+      "id": 9,
+      "product_name": "Chicken Fried Rice",
+      "price": 200,
+      "description": "Fragrant rice with chicken, vegetables and soy sauce.",
+      "category": "Lunch",
+      "image_url": "/images/noodles.png",
+      "inStock": true
+    },
+    {
+      "id": 10,
+      "product_name": "Mango Lassi",
+      "price": 120,
+      "description": "Creamy yogurt drink blended with ripe mango.",
+      "category": "Beverages",
+      "image_url": "/images/coffee.png",
+      "inStock": true
+    }
+  ]
+}

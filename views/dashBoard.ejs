@@ -1,162 +1,39 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-user-email="<%= user ? user.email : '' %>" data-is-admin="<%= user && user.role === 'Admin' ? 'true' : 'false' %>">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="/output.css">
-    <title>Canteen Management System</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard</title>
+  <link rel="stylesheet" href="/style.css" />
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/src/client.js"></script>
 </head>
-<body class="bg-gray-100 min-h-screen">
-    <%- include('Header') %>
+<body>
+  <%- include('Header') %>
+  <div class="container">
+    <h2>Welcome, <%= user ? user.email : 'Guest' %></h2>
+    <div class="card">
+      <p>Browse menu items and place orders quickly.</p>
+    </div>
 
-    <!-- Toast Notification Container -->
-    <div id="toast-container" class="fixed top-20 right-4 z-50 flex flex-col gap-2"></div>
-
-    <main class="container mx-auto px-4 py-8">
-        <!-- Hero Section -->
-        <div class="text-center mb-10 animate-fade-in">
-            <h2 class="text-4xl font-bold text-gray-800 mb-2">Welcome to Our Canteen</h2>
-            <p class="text-gray-600 text-lg">Fresh, delicious, and affordable meals</p>
-        </div>
-        
-        <!-- Products Grid -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-            <% items.forEach(function(product, index) { %>
-                <div class="bg-white rounded-xl shadow-card hover:shadow-card-hover transition-all duration-300 overflow-hidden group animate-slide-up" style="animation-delay: <%= index * 50 %>ms">
-                    <!-- Product Image -->
-                    <div class="relative h-48 overflow-hidden bg-gray-200">
-                        <img 
-                            src="<%= product.image_url %>" 
-                            alt="<%= product.product_name %>"
-                            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                        >
-                        <div class="absolute top-2 right-2 bg-amber-500 text-white text-xs font-bold px-2 py-1 rounded-full">
-                            <%= product.category %>
-                        </div>
-                        <% if (product.inStock === false) { %>
-                            <div class="absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center">
-                                <span class="bg-red-500 text-white px-3 py-1 rounded-full font-semibold">Out of Stock</span>
-                            </div>
-                        <% } %>
-                    </div>
-                    
-                    <!-- Product Info -->
-                    <div class="p-4">
-                        <h3 class="text-lg font-bold text-gray-800 mb-1">
-                            <%= product.product_name %>
-                        </h3>
-                        
-                        <p class="text-gray-500 text-sm mb-3 line-clamp-2">
-                            <%= product.description %>
-                        </p>
-                        
-                        <!-- Price and Action -->
-                        <div class="flex items-center justify-between">
-                            <p class="text-2xl font-bold text-blue-600">
-                                ₹<%= product.price %>
-                            </p>
-                            
-                            <% if (typeof user !== 'undefined' && user) { %>
-                                <button onclick="addToCart(<%= product.id %>)" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-semibold transition-all duration-200 flex items-center gap-1 transform hover:scale-105 active:scale-95">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
-                                    </svg>
-                                    Add
-                                </button>
-                            <% } else { %>
-                                <button onclick="redirectToLogin()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-semibold transition-all duration-200 flex items-center gap-1 transform hover:scale-105 active:scale-95">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
-                                    </svg>
-                                    Add
-                                </button>
-                            <% } %>
-                        </div>
-                    </div>
-                </div>
-            <% }); %>
-        </div>
-        
-        <!-- Empty State (if no products) -->
-        <% if (!items || items.length === 0) { %>
-            <div class="text-center py-12 animate-fade-in">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 mx-auto text-gray-400 mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
-                </svg>
-                <p class="text-gray-500 text-lg">No products available at the moment.</p>
-            </div>
-        <% } %>
-    </main>
-
-    <%- include('footer') %>
-
-    <script>
-        // Check if user is logged in
-        var isLoggedIn = <% if (typeof user !== 'undefined' && user) { %>true<% } else { %>false<% } %>;
-        
-        // All products data
-        var allProducts = <%- JSON.stringify(items) %>;
-
-        function redirectToLogin() {
-            showToast('Please login to add items to cart', 'warning');
-            setTimeout(function() {
-                window.location.href = '/login';
-            }, 1500);
-        }
-
-        function showToast(message, type) {
-            if (!type) type = 'info';
-            var container = document.getElementById('toast-container');
-            var toast = document.createElement('div');
-            
-            var colors = {
-                success: 'bg-green-500',
-                error: 'bg-red-500',
-                warning: 'bg-yellow-500',
-                info: 'bg-blue-500'
-            };
-            
-            var icons = {
-                success: '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>',
-                error: '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>',
-                warning: '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>',
-                info: '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>'
-            };
-            
-            toast.className = colors[type] + ' text-white px-4 py-3 rounded-lg shadow-lg flex items-center gap-2 animate-slide-up min-w-[250px]';
-            toast.innerHTML = icons[type] + '<span>' + message + '</span>';
-            
-            container.appendChild(toast);
-            
-            setTimeout(function() {
-                toast.style.opacity = '0';
-                toast.style.transform = 'translateX(100%)';
-                setTimeout(function() { toast.remove(); }, 300);
-            }, 3000);
-        }
-
-        function addToCart(productId) {
-            var product = allProducts.find(function(p) { return p.id === productId; });
-            if (!product) return;
-            
-            var cart = JSON.parse(localStorage.getItem('cart')) || [];
-            var existingItem = cart.find(function(item) { return item.id === productId; });
-            
-            if (existingItem) {
-                existingItem.quantity++;
-            } else {
-                cart.push({ 
-                    id: product.id, 
-                    product_name: product.product_name, 
-                    price: product.price, 
-                    image_url: product.image_url, 
-                    quantity: 1 
-                });
-            }
-            
-            localStorage.setItem('cart', JSON.stringify(cart));
-            showToast(product.product_name + ' added to cart!', 'success');
-        }
-    </script>
+    <div id="menu">
+      <% if (items && items.length) { %>
+        <% items.forEach(item => { %>
+          <div class="card">
+            <h3><%= item.product_name || item.name %></h3>
+            <p>Category: <%= item.category %></p>
+            <p>Diet: <%= item.isVeg ? 'Veg' : 'Non-Veg' %></p>
+            <p>Price: ₹<%= item.price %></p>
+            <p>Status: <%= item.isAvailable ? 'Available' : 'Out of stock' %></p>
+          </div>
+        <% }) %>
+      <% } else { %>
+        <div class="card">No items available yet.</div>
+      <% } %>
+    </div>
+  </div>
+  <%- include('footer') %>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/src/app.js"></script>
 </body>
 </html>

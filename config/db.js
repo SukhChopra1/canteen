@@ -16,8 +16,9 @@ const connectDB = async () => {
     console.log('✓ MongoDB connected successfully via Mongoose');
     return true;
   } catch (err) {
-    console.error('✗ MongoDB connection error:', err.message);
-    throw err;
+    console.warn('⚠ MongoDB connection failed:', err.message);
+    console.warn('App will continue to run using local JSON file storage.');
+    return false;
   }
 };
 

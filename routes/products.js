@@ -1,174 +1,153 @@
 const express = require('express');
 const router = express.Router();
-const fs = require('fs');
-const path = require('path');
+const Product = require('../models/Product');
 const { authenticateJWT } = require('../middleware/auth');
 
-const PRODUCTS_FILE = path.join(__dirname, '..', 'views', 'products.json');
-
-// Read products from JSON file
-function readProducts() {
+// Get all products with pagination and filters
+router.get('/', async (req, res) => {
   try {
-    const raw = fs.readFileSync(PRODUCTS_FILE, 'utf8');
-    const data = JSON.parse(raw);
-    return Array.isArray(data) ? data : (data.canteen_inventory || []);
-  } catch (e) {
-    return [];
-  }
-}
+    const { category, dietary, page = 1, limit = 12 } = req.query;
+    const pageNum = Math.max(1, parseInt(page, 10) || 1);
+    const limitNum = Math.max(1, Math.min(100, parseInt(limit, 10) || 12));
+    const skip = (pageNum - 1) * limitNum;
 
-// Get all products with optional filters
-router.get('/', (req, res) => {
-  const { category, dietary } = req.query;
-  let products = readProducts();
+    const query = { isAvailable: true };
 
-  // Filter by category
-  if (category && category !== 'All') {
-    products = products.filter(p => p.category === category);
-  }
+    if (category && category !== 'All') {
+      query.category = category;
+    }
 
-  // Filter by dietary preference (Veg/Non-Veg)
-  // Note: This is a placeholder - in real app, products would have isVeg field
-  if (dietary === 'veg') {
-    // For demo, we'll mark some items as veg based on name patterns
-    products = products.filter(p => {
-      const vegItems = ['vegetable', 'veg', 'salad', 'fruit', 'naan', 'dosa', 'paratha', 'chai', 'coffee', 'tea', 'juice', 'milk', 'mango', 'paneer', 'dal'];
-      return vegItems.some(v => p.product_name.toLowerCase().includes(v));
+    if (dietary === 'veg') {
+      query.isVeg = true;
+    } else if (dietary === 'non-veg') {
+      query.isVeg = false;
+    }
+
+    const totalProducts = await Product.countDocuments(query);
+    const totalPages = Math.ceil(totalProducts / limitNum);
+
+    const products = await Product.find(query)
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limitNum);
+
+    res.json({
+      products,
+      pagination: {
+        currentPage: pageNum,
+        totalPages,
+        totalProducts,
+        hasNextPage: pageNum < totalPages,
+        hasPrevPage: pageNum > 1,
+        nextPage: pageNum < totalPages ? pageNum + 1 : null,
+        prevPage: pageNum > 1 ? pageNum - 1 : null
+      }
     });
-  } else if (dietary === 'non-veg') {
-    products = products.filter(p => {
-      const nonVegItems = ['chicken', 'fish', 'egg', 'mutton', 'meat', 'biryani'];
-      return nonVegItems.some(v => p.product_name.toLowerCase().includes(v));
-    });
+  } catch (error) {
+    console.error('Error fetching products:', error);
+    res.status(500).json({ error: 'Internal server error' });
   }
-
-  res.json(products);
 });
 
 // Get single product
-router.get('/:id', (req, res) => {
-  const products = readProducts();
-  const product = products.find(p => p.id == req.params.id);
-  if (!product) {
-    return res.status(404).json({ error: 'Product not found' });
+router.get('/:id', async (req, res) => {
+  try {
+    const product = await Product.findById(req.params.id);
+    if (!product) {
+      return res.status(404).json({ error: 'Product not found' });
+    }
+    res.json(product);
+  } catch (error) {
+    console.error('Error fetching product:', error);
+    res.status(500).json({ error: 'Internal server error' });
   }
-  res.json(product);
 });
 
-// Get categories
-router.get('/categories/list', (req, res) => {
-  const products = readProducts();
-  const categories = [...new Set(products.map(p => p.category))];
-  res.json(categories);
+// Get distinct categories
+router.get('/categories/list', async (req, res) => {
+  try {
+    const categories = await Product.distinct('category');
+    res.json(categories);
+  } catch (error) {
+    console.error('Error fetching categories:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
 });
 
-// Admin: Add new product
-router.post('/', authenticateJWT, (req, res) => {
+// Admin: create product
+router.post('/', authenticateJWT, async (req, res) => {
   if (req.user.role !== 'Admin') {
     return res.status(403).json({ error: 'Admin only' });
   }
-
-  const products = readProducts();
-  const newProduct = {
-    id: Date.now(),
-    ...req.body,
-    created_at: new Date().toISOString()
-  };
-
-  products.push(newProduct);
-  
-  // Update the JSON file
-  const raw = fs.readFileSync(PRODUCTS_FILE, 'utf8');
-  const data = JSON.parse(raw);
-  if (Array.isArray(data)) {
-    data.push(newProduct);
-    fs.writeFileSync(PRODUCTS_FILE, JSON.stringify(data, null, 2), 'utf8');
-  } else {
-    data.canteen_inventory = products;
-    fs.writeFileSync(PRODUCTS_FILE, JSON.stringify(data, null, 2), 'utf8');
+  try {
+    const { product_name, price, description, category, image_url, isAvailable, isVeg } = req.body;
+    const product = new Product({
+      product_name,
+      price,
+      description,
+      category,
+      image_url,
+      isAvailable: isAvailable !== undefined ? isAvailable : true,
+      isVeg: isVeg !== undefined ? isVeg : true
+    });
+    await product.save();
+    res.status(201).json(product);
+  } catch (err) {
+    console.error('Error creating product:', err);
+    res.status(500).json({ error: 'Unable to create product' });
   }
-
-  res.status(201).json(newProduct);
 });
 
-// Admin: Update product
-router.put('/:id', authenticateJWT, (req, res) => {
+// Admin: update product
+router.put('/:id', authenticateJWT, async (req, res) => {
   if (req.user.role !== 'Admin') {
     return res.status(403).json({ error: 'Admin only' });
   }
-
-  const products = readProducts();
-  const index = products.findIndex(p => p.id == req.params.id);
-  
-  if (index === -1) {
-    return res.status(404).json({ error: 'Product not found' });
+  try {
+    const data = req.body;
+    data.updatedAt = new Date();
+    const product = await Product.findByIdAndUpdate(req.params.id, data, { new: true });
+    if (!product) return res.status(404).json({ error: 'Product not found' });
+    res.json(product);
+  } catch (err) {
+    console.error('Error updating product:', err);
+    res.status(500).json({ error: 'Unable to update product' });
   }
-
-  products[index] = { ...products[index], ...req.body };
-  
-  const raw = fs.readFileSync(PRODUCTS_FILE, 'utf8');
-  const data = JSON.parse(raw);
-  if (Array.isArray(data)) {
-    fs.writeFileSync(PRODUCTS_FILE, JSON.stringify(products, null, 2), 'utf8');
-  } else {
-    data.canteen_inventory = products;
-    fs.writeFileSync(PRODUCTS_FILE, JSON.stringify(data, null, 2), 'utf8');
-  }
-
-  res.json(products[index]);
 });
 
-// Admin: Delete product
-router.delete('/:id', authenticateJWT, (req, res) => {
+// Admin: delete product
+router.delete('/:id', authenticateJWT, async (req, res) => {
   if (req.user.role !== 'Admin') {
     return res.status(403).json({ error: 'Admin only' });
   }
-
-  let products = readProducts();
-  const initialLength = products.length;
-  products = products.filter(p => p.id != req.params.id);
-  
-  if (products.length === initialLength) {
-    return res.status(404).json({ error: 'Product not found' });
+  try {
+    const product = await Product.findByIdAndDelete(req.params.id);
+    if (!product) return res.status(404).json({ error: 'Product not found' });
+    res.json({ success: true });
+  } catch (err) {
+    console.error('Error deleting product:', err);
+    res.status(500).json({ error: 'Unable to delete product' });
   }
-
-  const raw = fs.readFileSync(PRODUCTS_FILE, 'utf8');
-  const data = JSON.parse(raw);
-  if (Array.isArray(data)) {
-    fs.writeFileSync(PRODUCTS_FILE, JSON.stringify(products, null, 2), 'utf8');
-  } else {
-    data.canteen_inventory = products;
-    fs.writeFileSync(PRODUCTS_FILE, JSON.stringify(data, null, 2), 'utf8');
-  }
-
-  res.json({ success: true });
 });
 
-// Admin: Toggle stock status
-router.patch('/:id/stock', authenticateJWT, (req, res) => {
+// Admin: toggle availability
+router.patch('/:id/stock', authenticateJWT, async (req, res) => {
   if (req.user.role !== 'Admin') {
     return res.status(403).json({ error: 'Admin only' });
   }
+  try {
+    const product = await Product.findById(req.params.id);
+    if (!product) return res.status(404).json({ error: 'Product not found' });
 
-  const products = readProducts();
-  const index = products.findIndex(p => p.id == req.params.id);
-  
-  if (index === -1) {
-    return res.status(404).json({ error: 'Product not found' });
+    product.isAvailable = !product.isAvailable;
+    product.updatedAt = new Date();
+    await product.save();
+
+    res.json(product);
+  } catch (err) {
+    console.error('Error toggling stock status:', err);
+    res.status(500).json({ error: 'Unable to update stock status' });
   }
-
-  products[index].inStock = !products[index].inStock;
-  
-  const raw = fs.readFileSync(PRODUCTS_FILE, 'utf8');
-  const data = JSON.parse(raw);
-  if (Array.isArray(data)) {
-    fs.writeFileSync(PRODUCTS_FILE, JSON.stringify(products, null, 2), 'utf8');
-  } else {
-    data.canteen_inventory = products;
-    fs.writeFileSync(PRODUCTS_FILE, JSON.stringify(data, null, 2), 'utf8');
-  }
-
-  res.json(products[index]);
 });
 
 module.exports = router;

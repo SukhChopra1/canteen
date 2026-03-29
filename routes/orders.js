@@ -3,6 +3,7 @@ const router = express.Router();
 const fs = require('fs');
 const path = require('path');
 const { authenticateJWT } = require('../middleware/auth');
+const { getIo } = require('../socket');
 
 const ORDERS_FILE = path.join(__dirname, '..', 'data', 'orders.json');
 const USERS_FILE = path.join(__dirname, '..', 'data', 'users.json');
@@ -27,6 +28,13 @@ router.get('/', authenticateJWT, (req, res) => {
   const orders = readOrders();
   const userOrders = orders.filter(o => o.userEmail === req.user.email);
   res.json(userOrders.reverse());
+});
+
+// Get user cart items (active not-delivered orders)
+router.get('/cart', authenticateJWT, (req, res) => {
+  const orders = readOrders();
+  const cartOrders = orders.filter(o => o.userEmail === req.user.email && o.status !== 'Delivered' && o.status !== 'Cancelled');
+  res.json(cartOrders.reverse());
 });
 
 // Get all orders (Admin)
@@ -79,6 +87,14 @@ router.post('/', authenticateJWT, (req, res) => {
   orders.push(newOrder);
   writeOrders(orders);
 
+  try {
+    const io = getIo();
+    io.emit('new-order', newOrder); // admin gets notified
+    io.to(req.user.email).emit('order-created', newOrder); // user room
+  } catch (err) {
+    console.warn('Socket event skipped - io not initialized yet.');
+  }
+
   res.status(201).json(newOrder);
 });
 
@@ -105,6 +121,14 @@ router.patch('/:orderId/status', authenticateJWT, (req, res) => {
   orders[index].status = status;
   orders[index].updatedAt = new Date().toISOString();
   writeOrders(orders);
+
+  try {
+    const io = getIo();
+    io.emit('order-status-updated', orders[index]);
+    io.to(orders[index].userEmail).emit('order-status-updated', orders[index]);
+  } catch (err) {
+    console.warn('Socket event skipped - io not initialized yet.');
+  }
 
   res.json(orders[index]);
 });

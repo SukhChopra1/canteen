@@ -1,86 +1,58 @@
-# Canteen Management System - Project Setup Complete ✅
+# Urbanbite Project Map
 
-## Project Structure
-```
-canteen/
-├── Server.js                 # Main server file with all routes
-├── package.json             # Project dependencies
-├── Public/                  # Static files
-│   └── images/
-└── views/
-    ├── dashBoard.ejs        # Home page with menu items
-    ├── login.ejs            # Login page
-    ├── signup.ejs           # Signup page
-    ├── Header.ejs           # Header component (reusable)
-    ├── footer.ejs           # Footer component (reusable)
-    
-```
+## 1) Core Entry Point
+- `Server.js`: Main Express app and route mounting. Renders pages and handles core routing.
+- `package.json`: Dependencies and scripts (`start`, `dev`, `build-css`).
 
-## Theme & Styling
-- **Framework**: Tailwind CSS v2.2.19 (CDN)
-- **Color Scheme**: 
-  - Primary: Blue gradient (`from-blue-600 to-blue-800`)
-  - Secondary: Gray (`bg-gray-50`, `bg-gray-100`)
-  - Accent: Green for prices
-- **Typography**: Professional and clean
-- **Components**: Consistent across all pages
+## 2) Configuration
+- `config/db.js`: Mongoose connection helper (uses `MONGO_URI`).
+- `config/mongoClient.js`: Native MongoClient wrapper for MongoDB connection.
 
-## Available Routes
+## 3) Middleware
+- `middleware/auth.js`: JWT auth middleware (`authenticateJWT`) and role gating (`requireRole`).
 
-### GET Routes
-- `/` - Dashboard (Home page with menu items)
-- `/login` - Login form page
-- `/signup` - Signup form page
+## 4) Routes
+- `routes/auth.js`: User register/login endpoints, JWT cookie creation, password reset (`/auth/forgot-password`, `/auth/reset-password`).
+- `routes/products.js`: Product listing and filters, admin product CRUD (MongoDB model and stock toggle).
+- `routes/orders.js`: Order creation/pickup-time/status update, frequent orders, admin pending queue, real-time notifications events.
+- `routes/wallet.js`: Wallet balance, top-up/deduct, transactions, low-balance thresholds and alert endpoint.
+- `routes/admin.js`: Admin analytics endpoints, user list, broadcast notifications and push via socket.io.
 
-### POST Routes
-- `/signup` - Handle signup form submission
-- `/login` - Handle login form submission
+## 5) Models
+- `models/User.js`: JSON-backed user model methods (save/find/update in `data/users.json`).
+- `models/Product.js`: JSON-backed product model methods (save/find/update in `views/products.json`).
+- `models/Order.js`: Mongoose order schema (not used by JSON routes currently).
+- `models/Transaction.js`: Mongoose transaction schema (not used by JSON routes currently).
 
-## Features Implemented
-✅ Consistent Tailwind CSS theme across all pages
-✅ Responsive navigation header
-✅ Professional footer
-✅ Login and signup forms with proper styling
-✅ Dashboard with 6 menu items (Burger, Pasta, Salad, Noodles, Coffee, Cake)
-✅ Clean and organized Server.js with all routes
-✅ Removed unnecessary code and CSS file references
-✅ 404 error handling
+## 6) Data Files
+- `data/users.json`: Stored users.
+- `data/orders.json`: Stored orders.
+- `data/wallet.json`: User wallet balances.
+- `data/transactions.json`: Wallet transaction history.
+- `data/broadcast.json`: Admin broadcast messages.
+- `views/products.json`: Product inventory seed data.
 
-## To Run the Project
+## 7) Views (`ejs`)
+- `views/dashBoard.ejs`
+- `views/login.ejs`
+- `views/signup.ejs`
+- `views/adminDashboard.ejs`
+- `views/cart.ejs`
+- `views/orders.ejs`
+- `views/wallet.ejs`
+- `views/orderSuccess.ejs`
+- `views/Header.ejs`
+- `views/footer.ejs`
 
-1. Navigate to project directory:
-   ```bash
-   cd C:\Users\HP\Desktop\canteen
-   ```
+## 8) Public Assets
+- `Public/style.css`: Tailwind input stylesheet.
+- `Public/output.css`: Compiled Tailwind output.
+- `Public/images/`: static images.
 
-2. Install dependencies (if not already installed):
-   ```bash
-   npm install
-   ```
+## 9) Utility Scripts
+- `scripts/seed.js` and `seed/seed.js`: Seeding scripts for initial data.
+- `TODO.md`: Developer tasks and future improvements.
 
-3. Start the server:
-   ```bash
-   node Server.js
-   ```
-   Or with nodemon (for development):
-   ```bash
-   npm run dev
-   ```
-
-4. Open in browser:
-   - Home: http://localhost:3000
-   - Login: http://localhost:3000/login
-   - Signup: http://localhost:3000/signup
-
-## Form Data Handling
-- Signup form captures: username, email, password
-- Login form captures: email, password
-- Both forms log data to console (ready for backend implementation)
-- Redirects after submission: signup → login, login → home
-
-## Next Steps (Optional)
-- Add database integration (MongoDB/MySQL)
-- Implement authentication (JWT)
-- Add order management functionality
-- Create admin dashboard
-- Add payment gateway integration
+## 10) Notes
+- App predominantly uses file-system JSON persistence (not database) for core functions.
+- Admin/auth uses JWT cookie and route middleware for role-based access.

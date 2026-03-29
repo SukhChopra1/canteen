@@ -23,5 +23,23 @@
     "role": "Student",
     "walletBalance": 0,
     "createdAt": "2026-02-25T05:00:40.535Z"
+  },
+  {
+    "id": "1773641585940",
+    "email": "chopraskh304@gmail.com",
+    "collegeId": "098765",
+    "password": "123456",
+    "role": "Student",
+    "walletBalance": 0,
+    "createdAt": "2026-03-16T06:13:05.941Z"
+  },
+  {
+    "id": "1773641688975",
+    "email": "chprasukh304@gmail.com",
+    "collegeId": "00012",
+    "password": "1234567",
+    "role": "Admin",
+    "walletBalance": 0,
+    "createdAt": "2026-03-16T06:14:48.975Z"
   }
 ]

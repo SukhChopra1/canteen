@@ -1,3 +1,14 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+* { box-sizing: border-box; }
+body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 0; background: #f3f4f6; }
+.container { width: min(100%, 1100px); margin: 0 auto; padding: 16px; }
+header, footer { background: #111827; color: white; padding: 16px; }
+h1,h2,h3,h4,h5,h6 { margin: 0; }
+nav a { color: #f9fafb; text-decoration: none; margin-right: 12px; }
+.card { background: white; border: 1px solid #e5e7eb; border-radius: 8px; margin: 12px 0; padding: 14px; }
+button, .btn { border: none; border-radius: 6px; padding: 8px 14px; background: #2563eb; color: white; cursor: pointer; font-weight: 600; }
+.btn-secondary { background: #6b7280; }
+.btn-danger { background: #dc2626; }
+button:hover, .btn:hover, .btn-secondary:hover, .btn-danger:hover { opacity: 0.9; }
+input, select { width: 100%; padding: 8px; border: 1px solid #d1d5db; border-radius: 6px; margin: 8px 0; }
+.card { border-radius: 0.8rem; }
+

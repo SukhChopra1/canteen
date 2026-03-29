@@ -24,7 +24,7 @@ function writeUsers(users) {
   fs.writeFileSync(USERS_FILE, JSON.stringify(users, null, 2), 'utf8');
 }
 
-router.post('/register', (req, res) => {
+router.post('/register', async (req, res) => {
   try {
     const { email, password, collegeId, role } = req.body;
     if (!email || !password || !collegeId || !role) {
@@ -42,21 +42,24 @@ router.post('/register', (req, res) => {
     }
 
     // Check if user exists
-    const existingUser = User.findOne({ email });
+    const existingUser = await User.findOne({ email });
     if (existingUser) {
       return res.status(400).send('User already exists');
     }
 
+    // Hash password
+    const bcrypt = require('bcrypt');
+    const hashedPassword = await bcrypt.hash(password, 10);
+
     // Create new user
     const user = new User({
-      id: Date.now().toString(),
       email,
       collegeId,
-      password: password,
+      password: hashedPassword,
       role
     });
     
-    user.save();
+    await user.save();
     console.log('✓ User registered:', email);
 
     const token = jwt.sign({ email: user.email, role: user.role }, JWT_SECRET, { expiresIn: '6h' });
@@ -73,24 +76,34 @@ router.post('/register', (req, res) => {
   }
 });
 
-router.post('/login', (req, res) => {
+router.post('/login', async (req, res) => {
   try {
     const { email, password } = req.body;
     if (!email || !password) return res.status(400).send('Missing credentials');
 
     // Find user
-    let user = User.findOne({ email });
+    const user = await User.findOne({ email });
     
-    // Fallback to JSON if user not found
-    if (!user) {
-      const users = readUsers();
-      const jsonUser = users.find(u => u.email === email);
-      if (!jsonUser) return res.status(400).send('Invalid credentials');
-      user = jsonUser;
+    if (!user) return res.status(400).send('Invalid credentials');
+
+    // Check password
+    const bcrypt = require('bcrypt');
+    let isValidPassword = false;
+
+    if (user.password && typeof user.password === 'string' && user.password.startsWith('$2')) {
+      // hashed password
+      isValidPassword = await bcrypt.compare(password, user.password);
+    } else {
+      // legacy plain text account (seeded data)
+      isValidPassword = password === user.password;
+      if (isValidPassword) {
+        // upgrade to hashed password
+        user.password = await bcrypt.hash(password, 10);
+        await user.save();
+      }
     }
 
-    // Plaintext password check (insecure)
-    if (user.password !== password) return res.status(400).send('Invalid credentials');
+    if (!isValidPassword) return res.status(400).send('Invalid credentials');
 
     const token = jwt.sign({ email: user.email, role: user.role }, JWT_SECRET, { expiresIn: '6h' });
     res.cookie('token', token, { httpOnly: true });
@@ -101,6 +114,58 @@ router.post('/login', (req, res) => {
   } catch (err) {
     console.error('Login error:', err.message);
     return res.status(500).send('Login failed: ' + err.message);
+  }
+});
+
+// Password reset request
+router.post('/forgot-password', async (req, res) => {
+  try {
+    const { email } = req.body;
+    if (!email) return res.status(400).json({ error: 'Email required' });
+
+    const user = await User.findOne({ email });
+    if (!user) return res.status(404).json({ error: 'User not found' });
+
+    const crypto = require('crypto');
+    const token = crypto.randomBytes(32).toString('hex');
+    user.passwordResetToken = token;
+    user.passwordResetExpires = new Date(Date.now() + 3600000); // 1 hour
+    await user.save();
+
+    // TODO: connect real email provider (sendgrid/nodemailer)
+    console.log(`Password reset token for ${email}: ${token}`);
+
+    return res.json({ message: 'Password reset link generated. Check logs for token (mail not set up).' });
+  } catch (err) {
+    console.error('Forgot password error:', err.message);
+    return res.status(500).json({ error: 'Unable to generate reset token' });
+  }
+});
+
+// Password reset action
+router.post('/reset-password', async (req, res) => {
+  try {
+    const { email, token, newPassword } = req.body;
+
+    if (!email || !token || !newPassword) {
+      return res.status(400).json({ error: 'Email, token, and new password required' });
+    }
+
+    const user = await User.findOne({ email, passwordResetToken: token });
+    if (!user || !user.passwordResetExpires || user.passwordResetExpires < new Date()) {
+      return res.status(400).json({ error: 'Invalid or expired token' });
+    }
+
+    const bcrypt = require('bcrypt');
+    user.password = await bcrypt.hash(newPassword, 10);
+    user.passwordResetToken = null;
+    user.passwordResetExpires = null;
+    await user.save();
+
+    return res.json({ message: 'Password updated successfully' });
+  } catch (err) {
+    console.error('Reset password error:', err.message);
+    return res.status(500).json({ error: 'Unable to reset password' });
   }
 });
 

@@ -1,207 +1,51 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="/output.css">
-    <title>Cart - UrbanBite</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cart</title>
+  <link rel="stylesheet" href="/style.css" />
 </head>
-<body class="bg-gray-50 min-h-screen">
-    <%- include('Header') %>
-
-    <!-- Toast Notification Container -->
-    <div id="toast-container" class="fixed top-20 right-4 z-50 flex flex-col gap-2"></div>
-
-    <main class="container mx-auto px-4 py-8">
-        <h1 class="text-3xl font-bold mb-6 text-gray-800 animate-fade-in">Your Cart</h1>
-        
-        <div id="cart-items" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <!-- Cart items will be loaded here -->
-            <div class="lg:col-span-2 space-y-4" id="cart-items-list"></div>
-            
-            <!-- Cart Summary -->
-            <div class="bg-white rounded-xl shadow-card p-6 h-fit sticky top-4 animate-slide-up">
-                <h2 class="text-xl font-semibold mb-4">Order Summary</h2>
-                
-                <div class="space-y-2 mb-4">
-                    <div class="flex justify-between">
-                        <span class="text-gray-600">Subtotal</span>
-                        <span class="font-semibold" id="subtotal">₹0</span>
-                    </div>
-                    <div class="flex justify-between">
-                        <span class="text-gray-600">Estimated Total</span>
-                        <span class="font-bold text-xl" id="total">₹0</span>
-                    </div>
-                </div>
-
-                <!-- Pickup Time Selection -->
-                <div class="mb-4">
-                    <label class="block text-sm font-medium text-gray-700 mb-2">Select Pickup Time</label>
-                    <input type="datetime-local" id="pickup-time" class="w-full border border-gray-300 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-blue-600 transition-all duration-200" required>
-                </div>
-
-                <button onclick="placeOrder()" id="checkout-btn" class="w-full bg-blue-600 text-white py-3 px-4 rounded-lg font-semibold hover:bg-blue-700 transition-all duration-200 transform hover:scale-[1.02] active:scale-[0.98] disabled:bg-gray-400 disabled:transform-none" disabled>
-                    Place Order
-                </button>
-                
-                <p class="text-sm text-gray-500 mt-3 text-center">Payment via Canteen UPI Scanner</p>
-            </div>
-        </div>
-
-        <!-- Empty Cart -->
-        <div id="empty-cart" class="hidden text-center py-12 animate-fade-in">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-24 w-24 mx-auto text-gray-400 mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
-            </svg>
-            <p class="text-gray-500 text-xl mb-4">Your cart is empty</p>
-            <a href="/student/dashboard" class="inline-block bg-blue-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-blue-700 transition-all duration-200 transform hover:scale-105">
-                Browse Menu
-            </a>
-        </div>
-    </main>
-
-    <%- include('footer') %>
-
-    <script>
-        var cart = JSON.parse(localStorage.getItem('cart')) || [];
-        
-        function showToast(message, type) {
-            if (!type) type = 'info';
-            var container = document.getElementById('toast-container');
-            var toast = document.createElement('div');
-            
-            var colors = {
-                success: 'bg-green-500',
-                error: 'bg-red-500',
-                warning: 'bg-yellow-500',
-                info: 'bg-blue-500'
-            };
-            
-            var icons = {
-                success: '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>',
-                error: '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>',
-                warning: '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>',
-                info: '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>'
-            };
-            
-            toast.className = colors[type] + ' text-white px-4 py-3 rounded-lg shadow-lg flex items-center gap-2 animate-slide-up min-w-[250px]';
-            toast.innerHTML = icons[type] + '<span>' + message + '</span>';
-            
-            container.appendChild(toast);
-            
-            setTimeout(function() {
-                toast.style.opacity = '0';
-                toast.style.transform = 'translateX(100%)';
-                setTimeout(function() { toast.remove(); }, 300);
-            }, 3000);
+<body>
+  <%- include('Header') %>
+  <div id="toast-container" class="fixed top-4 right-4 z-50"></div>
+  <div class="container">
+    <h2 class="text-2xl font-bold mt-4">Your cart</h2>
+    <div id="cart-items" class="mt-4"></div>
+    <div class="mt-4 p-4 border rounded bg-white shadow">
+      <label>Pickup Time</label>
+      <input id="pickupTime" type="datetime-local" class="border p-2 rounded mt-1 w-full" />
+      <div class="mt-2">Total: <strong id="cart-total">₹0</strong></div>
+      <button id="checkout-btn" class="btn mt-3">Checkout</button>
+    </div>
+  </div>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/src/app.js"></script>
+</body>
+</html>    async function loadCart() {
+      try {
+        const res = await fetch('/api/orders/cart');
+        if (!res.ok) throw new Error('Failed to load cart');
+        const orders = await res.json();
+        const container = document.getElementById('cart-items');
+        if (!orders.length) {
+          container.innerHTML = '<div class="card">Your cart is empty.</div>';
+          return;
         }
-        
-        function renderCart() {
-            var cartItemsList = document.getElementById('cart-items-list');
-            var emptyCart = document.getElementById('empty-cart');
-            var checkoutBtn = document.getElementById('checkout-btn');
-            
-            if (cart.length === 0) {
-                document.getElementById('cart-items').classList.add('hidden');
-                emptyCart.classList.remove('hidden');
-                return;
-            }
-            
-            document.getElementById('cart-items').classList.remove('hidden');
-            emptyCart.classList.add('hidden');
-            
-            var subtotal = 0;
-            cartItemsList.innerHTML = cart.map(function(item, index) {
-                var itemTotal = item.price * item.quantity;
-                subtotal += itemTotal;
-                return '<div class="bg-white rounded-xl shadow-card p-4 flex items-center gap-4 animate-slide-up" style="animation-delay: ' + (index * 50) + 'ms">' +
-                    '<img src="' + item.image_url + '" alt="' + item.product_name + '" class="w-20 h-20 object-cover rounded-lg">' +
-                    '<div class="flex-1">' +
-                        '<h3 class="font-semibold text-gray-800">' + item.product_name + '</h3>' +
-                        '<p class="text-gray-500">₹' + item.price + ' each</p>' +
-                    '</div>' +
-                    '<div class="flex items-center gap-3">' +
-                        '<button onclick="updateQuantity(' + index + ', -1)" class="w-8 h-8 rounded-full bg-gray-200 hover:bg-gray-300 flex items-center justify-center transition-all duration-200">-</button>' +
-                        '<span class="font-semibold">' + item.quantity + '</span>' +
-                        '<button onclick="updateQuantity(' + index + ', 1)" class="w-8 h-8 rounded-full bg-gray-200 hover:bg-gray-300 flex items-center justify-center transition-all duration-200">+</button>' +
-                    '</div>' +
-                    '<div class="text-right">' +
-                        '<p class="font-bold text-blue-600">₹' + itemTotal + '</p>' +
-                        '<button onclick="removeFromCart(' + index + ')" class="text-red-500 text-sm hover:underline">Remove</button>' +
-                    '</div>' +
-                '</div>';
-            }).join('');
-            
-            document.getElementById('subtotal').textContent = '₹' + subtotal;
-            document.getElementById('total').textContent = '₹' + subtotal;
-            
-            checkoutBtn.disabled = subtotal === 0;
-            
-            // Set minimum pickup time to 15 minutes from now
-            var now = new Date();
-            now.setMinutes(now.getMinutes() + 15);
-            document.getElementById('pickup-time').min = now.toISOString().slice(0, 16);
-        }
-        
-        function updateQuantity(index, change) {
-            cart[index].quantity += change;
-            if (cart[index].quantity <= 0) {
-                var removedItem = cart[index].product_name;
-                cart.splice(index, 1);
-                showToast(removedItem + ' removed from cart', 'warning');
-            } else {
-                showToast('Quantity updated', 'info');
-            }
-            localStorage.setItem('cart', JSON.stringify(cart));
-            renderCart();
-        }
-        
-        function removeFromCart(index) {
-            var removedItem = cart[index].product_name;
-            cart.splice(index, 1);
-            localStorage.setItem('cart', JSON.stringify(cart));
-            showToast(removedItem + ' removed from cart', 'warning');
-            renderCart();
-        }
-        
-        async function placeOrder() {
-            var pickupTime = document.getElementById('pickup-time').value;
-            if (!pickupTime) {
-                showToast('Please select a pickup time', 'warning');
-                return;
-            }
-            
-            var totalAmount = cart.reduce(function(sum, item) { return sum + (item.price * item.quantity); }, 0);
-            
-            try {
-                var response = await fetch('/api/orders', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        items: cart,
-                        pickupTime: pickupTime,
-                        totalAmount: totalAmount
-                    })
-                });
-                
-                if (response.ok) {
-                    var order = await response.json();
-                    localStorage.removeItem('cart');
-                    showToast('Order placed successfully!', 'success');
-                    setTimeout(function() {
-                        window.location.href = '/order-success?orderId=' + order.orderId;
-                    }, 1000);
-                } else {
-                    var error = await response.json();
-                    showToast(error.error || 'Failed to place order', 'error');
-                }
-            } catch (err) {
-                showToast('Error placing order', 'error');
-            }
-        }
-        
-        // Initialize
-        renderCart();
-    </script>
+        container.innerHTML = orders.map(order => `
+          <div class="card bg-white p-4 shadow">
+            <h3 class="font-bold">Order ${order.orderId}</h3>
+            <p>Status: ${order.status}</p>
+            <p>Pickup: ${order.pickupTime}</p>
+            <p>Total: ₹${order.totalAmount}</p>
+          </div>
+        `).join('');
+      } catch (err) {
+        document.getElementById('cart-items').innerHTML = '<div class="card">Unable to load cart.</div>';
+      }
+    }
+    loadCart();
+  </script>
+  <%- include('footer') %>
 </body>
 </html>

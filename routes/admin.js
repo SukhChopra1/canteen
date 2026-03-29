@@ -207,6 +207,14 @@ router.post('/broadcast', authenticateJWT, requireRole('Admin'), (req, res) => {
   broadcasts.push(broadcast);
   fs.writeFileSync(BROADCAST_FILE, JSON.stringify(broadcasts, null, 2), 'utf8');
 
+  try {
+    const { getIo } = require('../socket');
+    const io = getIo();
+    io.emit('broadcast-message', broadcast);
+  } catch (err) {
+    console.warn('Socket emit skipped (not initialized yet):', err.message);
+  }
+
   res.json({ success: true, broadcast });
 });
 

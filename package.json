@@ -1,7 +1,7 @@
 {
   "name": "canteen",
   "version": "1.0.0",
-  "main": "index.js",
+  "main": "Server.js",
   "scripts": {
     "start": "node Server.js",
     "test": "echo \"Error: no test specified\" && exit 1",
@@ -12,13 +12,18 @@
   "author": "",
   "license": "ISC",
   "description": "",
-"dependencies": {
+  "dependencies": {
+    "bcrypt": "^5.1.1",
+    "chart.js": "^4.5.1",
     "cookie-parser": "^1.4.7",
     "dotenv": "^16.6.1",
     "ejs": "^4.0.1",
-    "express": "^5.2.1",
+    "express": "^4.19.2",
     "jsonwebtoken": "^9.0.2",
-    "path": "^0.12.7"
+    "mongoose": "^8.0.0",
+    "node-fetch": "^3.3.2",
+    "path": "^0.12.7",
+    "socket.io": "^4.8.3"
   },
   "devDependencies": {
     "autoprefixer": "^10.4.24",
